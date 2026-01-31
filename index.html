@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#1a1a2e">
+  <meta name="theme-color" content="#0a0a1a">
   <meta name="description" content="名數 MingShu - 數字磁場八星姓名分析系統">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,18 +15,20 @@
     /* ===== 基礎設定 ===== */
     :root {
       --auspicious: #22c55e;
+      --auspicious-glow: rgba(34, 197, 94, 0.4);
       --inauspicious: #ef4444;
+      --inauspicious-glow: rgba(239, 68, 68, 0.4);
       --neutral: #f59e0b;
-      --background: #1a1a2e;
-      --card-bg: #16213e;
-      --card-border: #2a2a4e;
+      --background: #0a0a1a;
+      --card-bg: rgba(22, 33, 62, 0.6);
+      --card-bg-solid: #16213e;
+      --card-border: rgba(255, 255, 255, 0.1);
       --gold: #ffd700;
+      --gold-glow: rgba(255, 215, 0, 0.3);
       --gold-dim: #b8860b;
       --text: #e2e8f0;
       --text-muted: #94a3b8;
       --text-dark: #64748b;
-      --gradient-start: #1a1a2e;
-      --gradient-end: #0f0f1a;
     }
 
     * {
@@ -35,43 +37,108 @@
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
-      background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+      background: var(--background);
       min-height: 100vh;
       color: var(--text);
       line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ===== 星空背景 ===== */
+    .starfield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--duration) ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--opacity); transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .shooting-star {
+      position: absolute;
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      animation: shoot 3s ease-in-out infinite;
+      opacity: 0;
+    }
+
+    @keyframes shoot {
+      0% { transform: translateX(-100px) translateY(0); opacity: 0; }
+      10% { opacity: 1; }
+      30% { transform: translateX(calc(100vw + 100px)) translateY(100px); opacity: 0; }
+      100% { opacity: 0; }
     }
 
     /* ===== 容器 ===== */
     .container {
+      position: relative;
+      z-index: 1;
       max-width: 480px;
       margin: 0 auto;
       padding: 20px;
       min-height: 100vh;
     }
 
+    /* ===== 玻璃擬態 ===== */
+    .glass {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+
     /* ===== Header ===== */
     .header {
       text-align: center;
-      padding: 30px 0;
-      border-bottom: 1px solid var(--card-border);
+      padding: 40px 0;
       margin-bottom: 30px;
     }
 
     .logo {
-      font-size: 2.5rem;
+      font-size: 2.8rem;
       font-weight: 700;
-      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+      background: linear-gradient(135deg, var(--gold) 0%, #fff 50%, var(--gold) 100%);
+      background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
+      animation: shimmer 3s linear infinite;
       margin-bottom: 8px;
+      text-shadow: 0 0 30px var(--gold-glow);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
     }
 
     .tagline {
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
     }
 
     /* ===== 輸入區域 ===== */
@@ -86,14 +153,16 @@
 
     .name-input {
       width: 100%;
-      padding: 16px 20px;
+      padding: 18px 24px;
       font-size: 1.1rem;
       background: var(--card-bg);
-      border: 2px solid var(--card-border);
-      border-radius: 12px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
       color: var(--text);
       outline: none;
-      transition: border-color 0.3s, box-shadow 0.3s;
+      transition: all 0.3s ease;
     }
 
     .name-input::placeholder {
@@ -102,29 +171,46 @@
 
     .name-input:focus {
       border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+      box-shadow: 0 0 20px var(--gold-glow), inset 0 0 20px rgba(255, 215, 0, 0.05);
     }
 
     .analyze-btn {
       width: 100%;
-      padding: 16px;
+      padding: 18px;
       font-size: 1.1rem;
       font-weight: 600;
       background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
       color: var(--background);
       border: none;
-      border-radius: 12px;
+      border-radius: 16px;
       cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .analyze-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .analyze-btn:hover::before {
+      left: 100%;
     }
 
     .analyze-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px var(--gold-glow);
     }
 
     .analyze-btn:active {
-      transform: translateY(0);
+      transform: translateY(-1px);
     }
 
     .analyze-btn:disabled {
@@ -140,37 +226,50 @@
 
     .result-section.show {
       display: block;
-      animation: fadeIn 0.5s ease;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* ===== 卡片動畫 ===== */
+    .card-animate {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-animate.visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* ===== 轉換過程卡片 ===== */
     .conversion-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 20px;
+      padding: 24px;
       margin-bottom: 20px;
     }
 
-    .conversion-title {
+    .section-title {
       color: var(--gold);
-      font-size: 0.85rem;
-      margin-bottom: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 16px;
+      background: var(--gold);
+      border-radius: 2px;
     }
 
     .conversion-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 12px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
@@ -180,94 +279,92 @@
       min-width: 50px;
     }
 
-    .conversion-value {
-      font-family: 'Courier New', monospace;
-      font-size: 1rem;
-      letter-spacing: 2px;
-      color: var(--text);
-    }
-
     .letter-box, .number-box {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      font-size: 0.9rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 0.95rem;
       font-weight: 600;
+      animation: popIn 0.3s ease backwards;
     }
 
     .letter-box {
-      background: var(--card-border);
+      background: rgba(255, 255, 255, 0.1);
       color: var(--text);
+      border: 1px solid var(--card-border);
     }
 
     .number-box {
       background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
       color: var(--background);
+      box-shadow: 0 4px 15px var(--gold-glow);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.5); }
+      70% { transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
     .arrow {
-      color: var(--text-muted);
+      color: var(--text-dark);
+      font-size: 0.8rem;
     }
 
     /* ===== 吉凶比例條 ===== */
     .luck-bar-section {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 20px;
+      padding: 24px;
       margin-bottom: 20px;
     }
 
-    .luck-bar-title {
-      color: var(--gold);
-      font-size: 0.85rem;
-      margin-bottom: 15px;
-    }
-
     .luck-bar-container {
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     .luck-bar-label {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       font-size: 0.9rem;
+      font-weight: 500;
     }
 
     .luck-bar-label.auspicious { color: var(--auspicious); }
     .luck-bar-label.inauspicious { color: var(--inauspicious); }
 
     .luck-bar {
-      height: 12px;
-      background: var(--card-border);
-      border-radius: 6px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
       overflow: hidden;
     }
 
     .luck-bar-fill {
       height: 100%;
-      border-radius: 6px;
-      transition: width 0.5s ease;
+      border-radius: 5px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
     }
 
     .luck-bar-fill.auspicious {
       background: linear-gradient(90deg, var(--auspicious) 0%, #4ade80 100%);
+      box-shadow: 0 0 15px var(--auspicious-glow);
     }
 
     .luck-bar-fill.inauspicious {
       background: linear-gradient(90deg, var(--inauspicious) 0%, #f87171 100%);
+      box-shadow: 0 0 15px var(--inauspicious-glow);
     }
 
     .luck-ratio {
       text-align: center;
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin-top: 15px;
-      padding-top: 15px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 20px;
+      padding-top: 20px;
       border-top: 1px solid var(--card-border);
     }
 
@@ -276,49 +373,67 @@
       margin-bottom: 20px;
     }
 
-    .stars-title {
-      color: var(--gold);
-      font-size: 0.85rem;
-      margin-bottom: 15px;
-    }
-
     .stars-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
       gap: 12px;
     }
 
     .star-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 15px 12px;
+      padding: 16px 12px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .star-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at center, transparent 0%, transparent 100%);
+      transition: all 0.3s ease;
     }
 
     .star-card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-5px) scale(1.02);
+    }
+
+    .star-card.auspicious:hover::before {
+      background: radial-gradient(circle at center, var(--auspicious-glow) 0%, transparent 70%);
+    }
+
+    .star-card.inauspicious:hover::before {
+      background: radial-gradient(circle at center, var(--inauspicious-glow) 0%, transparent 70%);
     }
 
     .star-card.auspicious {
       border-color: var(--auspicious);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.1);
     }
 
     .star-card.inauspicious {
       border-color: var(--inauspicious);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.1);
     }
 
     .star-icon {
-      font-size: 1.8rem;
+      font-size: 2rem;
       margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
     }
 
     .star-name {
       font-weight: 600;
       font-size: 1rem;
       margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
     }
 
     .star-card.auspicious .star-name { color: var(--auspicious); }
@@ -327,21 +442,14 @@
     .star-count {
       color: var(--text-muted);
       font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
     }
 
     /* ===== 配對詳情 ===== */
     .pairs-section {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 20px;
+      padding: 24px;
       margin-bottom: 20px;
-    }
-
-    .pairs-title {
-      color: var(--gold);
-      font-size: 0.85rem;
-      margin-bottom: 15px;
     }
 
     .pairs-list {
@@ -354,21 +462,29 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      background: var(--card-border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      min-width: 55px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 12px 16px;
+      min-width: 60px;
+      transition: all 0.3s ease;
+    }
+
+    .pair-item:hover {
+      transform: scale(1.05);
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .pair-numbers {
       font-family: 'Courier New', monospace;
-      font-size: 1rem;
-      font-weight: 600;
+      font-size: 1.1rem;
+      font-weight: 700;
       margin-bottom: 4px;
+      color: var(--text);
     }
 
     .pair-star {
       font-size: 0.75rem;
+      font-weight: 500;
     }
 
     .pair-item.auspicious .pair-star { color: var(--auspicious); }
@@ -376,25 +492,46 @@
 
     /* ===== 總結 ===== */
     .summary-section {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 20px;
+      padding: 24px;
       margin-bottom: 20px;
     }
 
-    .summary-title {
-      color: var(--gold);
-      font-size: 0.85rem;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .summary-text {
+      font-size: 1.05rem;
+      line-height: 1.9;
+      color: var(--text);
     }
 
-    .summary-text {
+    /* ===== 分享按鈕 ===== */
+    .share-section {
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
       font-size: 1rem;
-      line-height: 1.8;
+      font-weight: 600;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .share-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .share-btn svg {
+      width: 20px;
+      height: 20px;
     }
 
     /* ===== 星詳情彈窗 ===== */
@@ -404,7 +541,9 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -417,51 +556,58 @@
     }
 
     .modal-content {
-      background: var(--card-bg);
+      background: var(--card-bg-solid);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 24px;
+      border-radius: 20px;
+      padding: 28px;
       max-width: 400px;
       width: 100%;
-      animation: modalIn 0.3s ease;
+      animation: modalIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1); }
+      from { opacity: 0; transform: scale(0.9) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
     .modal-title {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 1.3rem;
-      font-weight: 600;
+      gap: 12px;
+      font-size: 1.4rem;
+      font-weight: 700;
     }
 
     .modal-close {
-      background: none;
+      background: rgba(255, 255, 255, 0.1);
       border: none;
       color: var(--text-muted);
       font-size: 1.5rem;
       cursor: pointer;
-      padding: 5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: var(--text);
     }
 
     .modal-type {
       display: inline-block;
-      padding: 4px 12px;
+      padding: 6px 16px;
       border-radius: 20px;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
     .modal-type.auspicious {
@@ -478,73 +624,74 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
 
     .modal-keyword {
-      background: var(--card-border);
-      padding: 6px 12px;
+      background: rgba(255, 215, 0, 0.15);
+      padding: 8px 14px;
       border-radius: 20px;
       font-size: 0.85rem;
       color: var(--gold);
+      border: 1px solid rgba(255, 215, 0, 0.3);
     }
 
     .modal-description {
       color: var(--text);
-      font-size: 0.95rem;
-      line-height: 1.7;
-      margin-bottom: 16px;
+      font-size: 1rem;
+      line-height: 1.8;
+      margin-bottom: 20px;
     }
 
     .modal-health {
       color: var(--text-muted);
-      font-size: 0.85rem;
-      padding-top: 12px;
+      font-size: 0.9rem;
+      padding-top: 16px;
       border-top: 1px solid var(--card-border);
     }
 
     .modal-health span {
       color: var(--neutral);
+      font-weight: 500;
     }
 
     /* ===== Freemium 區域 ===== */
     .freemium-section {
-      background: linear-gradient(135deg, var(--card-bg) 0%, var(--background) 100%);
-      border: 1px solid var(--gold-dim);
-      border-radius: 12px;
-      padding: 20px;
+      padding: 24px;
       text-align: center;
       margin-bottom: 20px;
+      border: 1px solid var(--gold-dim);
     }
 
     .freemium-count {
       color: var(--gold);
-      font-size: 0.95rem;
-      margin-bottom: 12px;
+      font-size: 1rem;
+      margin-bottom: 16px;
     }
 
     .freemium-buttons {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       justify-content: center;
     }
 
     .freemium-btn {
-      padding: 10px 20px;
+      padding: 12px 24px;
       font-size: 0.9rem;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .freemium-btn:hover {
-      opacity: 0.8;
+      transition: all 0.3s ease;
+      font-weight: 500;
     }
 
     .freemium-btn.ad {
-      background: var(--card-border);
-      border: 1px solid var(--text-muted);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--card-border);
       color: var(--text);
+    }
+
+    .freemium-btn.ad:hover {
+      background: rgba(255, 255, 255, 0.15);
     }
 
     .freemium-btn.pro {
@@ -554,23 +701,36 @@
       font-weight: 600;
     }
 
+    .freemium-btn.pro:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px var(--gold-glow);
+    }
+
     .limit-warning {
       display: none;
       background: rgba(239, 68, 68, 0.1);
       border: 1px solid var(--inauspicious);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 24px;
       text-align: center;
       margin-bottom: 20px;
     }
 
     .limit-warning.show {
       display: block;
+      animation: shake 0.5s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-5px); }
+      40%, 80% { transform: translateX(5px); }
     }
 
     .limit-warning-text {
       color: var(--inauspicious);
-      margin-bottom: 15px;
+      margin-bottom: 16px;
+      font-weight: 500;
     }
 
     /* ===== Footer ===== */
@@ -584,7 +744,7 @@
     .disclaimer {
       color: var(--text-dark);
       font-size: 0.75rem;
-      line-height: 1.6;
+      line-height: 1.7;
       max-width: 350px;
       margin: 0 auto;
     }
@@ -602,16 +762,41 @@
       }
 
       .logo {
-        font-size: 2rem;
+        font-size: 2.2rem;
       }
 
       .stars-grid {
         grid-template-columns: repeat(2, 1fr);
       }
     }
+
+    /* ===== Toast 通知 ===== */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--card-bg-solid);
+      border: 1px solid var(--card-border);
+      padding: 14px 24px;
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      z-index: 2000;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
+  <!-- 星空背景 -->
+  <div class="starfield" id="starfield"></div>
+
   <div class="container">
     <!-- Header -->
     <header class="header">
@@ -646,10 +831,8 @@
     <!-- 結果區域 -->
     <section class="result-section" id="resultSection">
       <!-- 轉換過程 -->
-      <div class="conversion-card">
-        <div class="conversion-title">
-          <span>轉換過程</span>
-        </div>
+      <div class="conversion-card glass card-animate">
+        <div class="section-title">轉換過程</div>
         <div class="conversion-row">
           <span class="conversion-label">字母</span>
           <div id="lettersDisplay"></div>
@@ -661,8 +844,8 @@
       </div>
 
       <!-- 吉凶比例 -->
-      <div class="luck-bar-section">
-        <div class="luck-bar-title">吉凶比例</div>
+      <div class="luck-bar-section glass card-animate">
+        <div class="section-title">吉凶比例</div>
         <div class="luck-bar-container">
           <div class="luck-bar-label auspicious">
             <span>吉星</span>
@@ -685,27 +868,37 @@
       </div>
 
       <!-- 八星分布 -->
-      <section class="stars-section">
-        <div class="stars-title">八星分布</div>
+      <section class="stars-section card-animate">
+        <div class="section-title">八星分布</div>
         <div class="stars-grid" id="starsGrid"></div>
       </section>
 
       <!-- 配對詳情 -->
-      <div class="pairs-section">
-        <div class="pairs-title">數字配對</div>
+      <div class="pairs-section glass card-animate">
+        <div class="section-title">數字配對</div>
         <div class="pairs-list" id="pairsList"></div>
       </div>
 
       <!-- 總結 -->
-      <div class="summary-section">
-        <div class="summary-title">
-          <span>分析總結</span>
-        </div>
+      <div class="summary-section glass card-animate">
+        <div class="section-title">分析總結</div>
         <p class="summary-text" id="summaryText"></p>
       </div>
 
+      <!-- 分享按鈕 -->
+      <div class="share-section glass card-animate">
+        <button class="share-btn" id="shareBtn" onclick="shareResult()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+          分享結果
+        </button>
+      </div>
+
       <!-- Freemium 提示 -->
-      <div class="freemium-section" id="freemiumSection">
+      <div class="freemium-section glass card-animate" id="freemiumSection">
         <p class="freemium-count" id="freemiumCount">今日剩餘 2 次免費分析</p>
         <div class="freemium-buttons">
           <button class="freemium-btn ad" onclick="watchAd()">看廣告解鎖</button>
@@ -741,11 +934,44 @@
     </div>
   </div>
 
+  <!-- Toast 通知 -->
+  <div class="toast" id="toast"></div>
+
   <!-- 核心邏輯腳本 -->
   <script src="src/digitEightStar.js"></script>
 
   <!-- 主程式 -->
   <script>
+    // ===== 星空背景 =====
+    function createStarfield() {
+      const starfield = document.getElementById('starfield');
+      const starCount = 100;
+
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.width = Math.random() * 2 + 1 + 'px';
+        star.style.height = star.style.width;
+        star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+        star.style.setProperty('--delay', Math.random() * 5 + 's');
+        star.style.setProperty('--opacity', Math.random() * 0.5 + 0.3);
+        starfield.appendChild(star);
+      }
+
+      // 流星
+      for (let i = 0; i < 3; i++) {
+        const shootingStar = document.createElement('div');
+        shootingStar.className = 'shooting-star';
+        shootingStar.style.top = Math.random() * 50 + '%';
+        shootingStar.style.animationDelay = (i * 5 + Math.random() * 5) + 's';
+        starfield.appendChild(shootingStar);
+      }
+    }
+
+    createStarfield();
+
     // ===== Freemium 邏輯 =====
     const DAILY_FREE_LIMIT = 2;
     const STORAGE_KEY = 'mingshu_usage';
@@ -770,7 +996,6 @@
       const todayKey = getTodayKey();
 
       if (!data || data.date !== todayKey) {
-        // 新的一天，重置計數
         saveUsageData({ date: todayKey, count: 0, bonus: 0 });
         return DAILY_FREE_LIMIT;
       }
@@ -783,7 +1008,6 @@
       const todayKey = getTodayKey();
 
       if (data.date !== todayKey) {
-        // 新的一天
         data.date = todayKey;
         data.count = 1;
         data.bonus = 0;
@@ -819,14 +1043,20 @@
     }
 
     function watchAd() {
-      // 模擬看廣告（未來整合實際廣告 SDK）
-      alert('廣告功能開發中，先送你一次免費使用！');
+      showToast('廣告功能開發中，先送你一次免費使用！');
       addBonusUse();
     }
 
     function upgradePro() {
-      // 模擬升級（未來整合付款）
-      alert('Pro 版本開發中，敬請期待！');
+      showToast('Pro 版本開發中，敬請期待！');
+    }
+
+    // ===== Toast 通知 =====
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
     // ===== UI 控制 =====
@@ -834,11 +1064,10 @@
     const analyzeBtn = document.getElementById('analyzeBtn');
     const resultSection = document.getElementById('resultSection');
 
-    // Enter 鍵觸發分析
+    let currentResult = null;
+
     nameInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') {
-        analyze();
-      }
+      if (e.key === 'Enter') analyze();
     });
 
     analyzeBtn.addEventListener('click', analyze);
@@ -847,54 +1076,56 @@
       const name = nameInput.value.trim();
 
       if (!name) {
-        alert('請輸入英文名字');
+        showToast('請輸入英文名字');
         return;
       }
 
-      // 檢查使用次數
       if (getRemainingUses() <= 0) {
         document.getElementById('limitWarning').classList.add('show');
         return;
       }
 
-      // 執行分析
       const result = window.MingShu.analyzeName(name);
 
       if (result.error || result.letters.length < 2) {
-        alert(result.error || '請輸入至少兩個英文字母');
+        showToast(result.error || '請輸入至少兩個英文字母');
         return;
       }
 
-      // 記錄使用
+      currentResult = result;
       incrementUsage();
       updateFreemiumDisplay();
-
-      // 顯示結果
       displayResult(result);
     }
 
     function displayResult(result) {
-      // 顯示結果區域
       resultSection.classList.add('show');
 
-      // 字母顯示
-      const lettersDisplay = document.getElementById('lettersDisplay');
-      lettersDisplay.innerHTML = result.letters.map(l =>
-        `<span class="letter-box">${l}</span>`
-      ).join('<span class="arrow">-</span>');
+      // 重置動畫
+      const cards = document.querySelectorAll('.card-animate');
+      cards.forEach(card => card.classList.remove('visible'));
 
-      // 數字顯示
+      // 字母顯示（帶動畫）
+      const lettersDisplay = document.getElementById('lettersDisplay');
+      lettersDisplay.innerHTML = result.letters.map((l, i) =>
+        `<span class="letter-box" style="animation-delay: ${i * 0.05}s">${l}</span>`
+      ).join('<span class="arrow">→</span>');
+
+      // 數字顯示（帶動畫）
       const numbersDisplay = document.getElementById('numbersDisplay');
-      numbersDisplay.innerHTML = result.processedNumbers.map(n =>
-        `<span class="number-box">${n}</span>`
-      ).join('<span class="arrow">-</span>');
+      numbersDisplay.innerHTML = result.processedNumbers.map((n, i) =>
+        `<span class="number-box" style="animation-delay: ${i * 0.05 + 0.2}s">${n}</span>`
+      ).join('<span class="arrow">→</span>');
 
       // 吉凶比例
       const luckProfile = result.luckProfile;
-      document.getElementById('auspiciousPercent').textContent = `${luckProfile.auspiciousPercent}%`;
-      document.getElementById('inauspiciousPercent').textContent = `${luckProfile.inauspiciousPercent}%`;
-      document.getElementById('auspiciousBar').style.width = `${luckProfile.auspiciousPercent}%`;
-      document.getElementById('inauspiciousBar').style.width = `${luckProfile.inauspiciousPercent}%`;
+      setTimeout(() => {
+        document.getElementById('auspiciousPercent').textContent = `${luckProfile.auspiciousPercent}%`;
+        document.getElementById('inauspiciousPercent').textContent = `${luckProfile.inauspiciousPercent}%`;
+        document.getElementById('auspiciousBar').style.width = `${luckProfile.auspiciousPercent}%`;
+        document.getElementById('inauspiciousBar').style.width = `${luckProfile.inauspiciousPercent}%`;
+      }, 300);
+
       document.getElementById('luckRatio').innerHTML =
         `<span style="color: var(--auspicious)">${luckProfile.auspiciousTotal} 吉</span> : <span style="color: var(--inauspicious)">${luckProfile.inauspiciousTotal} 凶</span>`;
 
@@ -902,12 +1133,13 @@
       const starsGrid = document.getElementById('starsGrid');
       starsGrid.innerHTML = '';
 
-      result.dominantStars.forEach(item => {
+      result.dominantStars.forEach((item, index) => {
         const meaning = item.meaning;
         const isAuspicious = item.category === '吉星';
 
         const card = document.createElement('div');
-        card.className = `star-card ${isAuspicious ? 'auspicious' : 'inauspicious'}`;
+        card.className = `star-card glass ${isAuspicious ? 'auspicious' : 'inauspicious'}`;
+        card.style.animationDelay = `${index * 0.1}s`;
         card.innerHTML = `
           <div class="star-icon">${meaning.icon}</div>
           <div class="star-name">${item.star}</div>
@@ -937,8 +1169,55 @@
       // 總結
       document.getElementById('summaryText').textContent = result.narrativeSummary;
 
+      // 卡片動畫
+      setTimeout(() => {
+        cards.forEach((card, i) => {
+          setTimeout(() => card.classList.add('visible'), i * 100);
+        });
+      }, 100);
+
       // 滾動到結果
-      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => {
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 200);
+    }
+
+    // ===== 分享功能 =====
+    async function shareResult() {
+      if (!currentResult) return;
+
+      const shareText = `名數分析結果 ✨
+名字：${currentResult.originalName}
+數字：${currentResult.processedNumbers.join('-')}
+吉凶比例：${currentResult.luckProfile.auspiciousTotal}吉 : ${currentResult.luckProfile.inauspiciousTotal}凶
+主導星：${currentResult.dominantStars[0]?.star || '無'}
+
+${currentResult.narrativeSummary}
+
+🔮 來測測你的名字：https://davidhkanay520.github.io/mingshu`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: '名數 MingShu 分析結果',
+            text: shareText
+          });
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            copyToClipboard(shareText);
+          }
+        }
+      } else {
+        copyToClipboard(shareText);
+      }
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('已複製到剪貼簿！');
+      }).catch(() => {
+        showToast('複製失敗，請手動複製');
+      });
     }
 
     // ===== 彈窗控制 =====
@@ -970,15 +1249,11 @@
       }
     }
 
-    // ESC 關閉彈窗
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeModal();
-      }
+      if (e.key === 'Escape') closeModal();
     });
 
     // ===== PWA 初始化 =====
-    // 註冊 Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js')
@@ -987,7 +1262,6 @@
       });
     }
 
-    // 初始化 Freemium 顯示
     updateFreemiumDisplay();
   </script>
 </body>
