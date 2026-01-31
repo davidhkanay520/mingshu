@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a1a2e">
+  <meta name="description" content="名數 MingShu - 數字磁場八星姓名分析系統">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="名數">
+  <title>名數 MingShu - 數字磁場姓名分析</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.svg">
+  <style>
+    /* ===== 基礎設定 ===== */
+    :root {
+      --auspicious: #22c55e;
+      --inauspicious: #ef4444;
+      --neutral: #f59e0b;
+      --background: #1a1a2e;
+      --card-bg: #16213e;
+      --card-border: #2a2a4e;
+      --gold: #ffd700;
+      --gold-dim: #b8860b;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dark: #64748b;
+      --gradient-start: #1a1a2e;
+      --gradient-end: #0f0f1a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+      background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+      min-height: 100vh;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ===== 容器 ===== */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      text-align: center;
+      padding: 30px 0;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 30px;
+    }
+
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .tagline {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ===== 輸入區域 ===== */
+    .input-section {
+      margin-bottom: 30px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 15px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 1.1rem;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .name-input::placeholder {
+      color: var(--text-dark);
+    }
+
+    .name-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+    }
+
+    .analyze-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+      color: var(--background);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .analyze-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    }
+
+    .analyze-btn:active {
+      transform: translateY(0);
+    }
+
+    .analyze-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ===== 結果區域 ===== */
+    .result-section {
+      display: none;
+    }
+
+    .result-section.show {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== 轉換過程卡片 ===== */
+    .conversion-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .conversion-title {
+      color: var(--gold);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conversion-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .conversion-label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      min-width: 50px;
+    }
+
+    .conversion-value {
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+
+    .letter-box, .number-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .letter-box {
+      background: var(--card-border);
+      color: var(--text);
+    }
+
+    .number-box {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+      color: var(--background);
+    }
+
+    .arrow {
+      color: var(--text-muted);
+    }
+
+    /* ===== 吉凶比例條 ===== */
+    .luck-bar-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .luck-bar-title {
+      color: var(--gold);
+      font-size: 0.85rem;
+      margin-bottom: 15px;
+    }
+
+    .luck-bar-container {
+      margin-bottom: 12px;
+    }
+
+    .luck-bar-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .luck-bar-label.auspicious { color: var(--auspicious); }
+    .luck-bar-label.inauspicious { color: var(--inauspicious); }
+
+    .luck-bar {
+      height: 12px;
+      background: var(--card-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .luck-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.5s ease;
+    }
+
+    .luck-bar-fill.auspicious {
+      background: linear-gradient(90deg, var(--auspicious) 0%, #4ade80 100%);
+    }
+
+    .luck-bar-fill.inauspicious {
+      background: linear-gradient(90deg, var(--inauspicious) 0%, #f87171 100%);
+    }
+
+    .luck-ratio {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    /* ===== 八星分布 ===== */
+    .stars-section {
+      margin-bottom: 20px;
+    }
+
+    .stars-title {
+      color: var(--gold);
+      font-size: 0.85rem;
+      margin-bottom: 15px;
+    }
+
+    .stars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 12px;
+    }
+
+    .star-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 15px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .star-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .star-card.auspicious {
+      border-color: var(--auspicious);
+    }
+
+    .star-card.inauspicious {
+      border-color: var(--inauspicious);
+    }
+
+    .star-icon {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .star-name {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .star-card.auspicious .star-name { color: var(--auspicious); }
+    .star-card.inauspicious .star-name { color: var(--inauspicious); }
+
+    .star-count {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* ===== 配對詳情 ===== */
+    .pairs-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .pairs-title {
+      color: var(--gold);
+      font-size: 0.85rem;
+      margin-bottom: 15px;
+    }
+
+    .pairs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pair-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--card-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      min-width: 55px;
+    }
+
+    .pair-numbers {
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .pair-star {
+      font-size: 0.75rem;
+    }
+
+    .pair-item.auspicious .pair-star { color: var(--auspicious); }
+    .pair-item.inauspicious .pair-star { color: var(--inauspicious); }
+
+    /* ===== 總結 ===== */
+    .summary-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .summary-title {
+      color: var(--gold);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-text {
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+
+    /* ===== 星詳情彈窗 ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 5px;
+    }
+
+    .modal-type {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .modal-type.auspicious {
+      background: rgba(34, 197, 94, 0.2);
+      color: var(--auspicious);
+    }
+
+    .modal-type.inauspicious {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--inauspicious);
+    }
+
+    .modal-keywords {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .modal-keyword {
+      background: var(--card-border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--gold);
+    }
+
+    .modal-description {
+      color: var(--text);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    .modal-health {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .modal-health span {
+      color: var(--neutral);
+    }
+
+    /* ===== Freemium 區域 ===== */
+    .freemium-section {
+      background: linear-gradient(135deg, var(--card-bg) 0%, var(--background) 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .freemium-count {
+      color: var(--gold);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .freemium-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .freemium-btn {
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .freemium-btn:hover {
+      opacity: 0.8;
+    }
+
+    .freemium-btn.ad {
+      background: var(--card-border);
+      border: 1px solid var(--text-muted);
+      color: var(--text);
+    }
+
+    .freemium-btn.pro {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+      border: none;
+      color: var(--background);
+      font-weight: 600;
+    }
+
+    .limit-warning {
+      display: none;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--inauspicious);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .limit-warning.show {
+      display: block;
+    }
+
+    .limit-warning-text {
+      color: var(--inauspicious);
+      margin-bottom: 15px;
+    }
+
+    /* ===== Footer ===== */
+    .footer {
+      text-align: center;
+      padding: 30px 0;
+      border-top: 1px solid var(--card-border);
+      margin-top: 20px;
+    }
+
+    .disclaimer {
+      color: var(--text-dark);
+      font-size: 0.75rem;
+      line-height: 1.6;
+      max-width: 350px;
+      margin: 0 auto;
+    }
+
+    .credits {
+      color: var(--text-dark);
+      font-size: 0.7rem;
+      margin-top: 15px;
+    }
+
+    /* ===== 響應式 ===== */
+    @media (max-width: 380px) {
+      .container {
+        padding: 15px;
+      }
+
+      .logo {
+        font-size: 2rem;
+      }
+
+      .stars-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="logo">名數 MingShu</h1>
+      <p class="tagline">數字磁場八星姓名分析</p>
+    </header>
+
+    <!-- 輸入區域 -->
+    <section class="input-section">
+      <div class="input-wrapper">
+        <input
+          type="text"
+          class="name-input"
+          id="nameInput"
+          placeholder="輸入英文名字或公司名..."
+          autocomplete="off"
+          autocapitalize="characters"
+        >
+      </div>
+      <button class="analyze-btn" id="analyzeBtn">分析</button>
+    </section>
+
+    <!-- 使用次數限制警告 -->
+    <div class="limit-warning" id="limitWarning">
+      <p class="limit-warning-text">今日免費次數已用完</p>
+      <div class="freemium-buttons">
+        <button class="freemium-btn ad" onclick="watchAd()">看廣告解鎖</button>
+        <button class="freemium-btn pro" onclick="upgradePro()">升級 Pro</button>
+      </div>
+    </div>
+
+    <!-- 結果區域 -->
+    <section class="result-section" id="resultSection">
+      <!-- 轉換過程 -->
+      <div class="conversion-card">
+        <div class="conversion-title">
+          <span>轉換過程</span>
+        </div>
+        <div class="conversion-row">
+          <span class="conversion-label">字母</span>
+          <div id="lettersDisplay"></div>
+        </div>
+        <div class="conversion-row">
+          <span class="conversion-label">數字</span>
+          <div id="numbersDisplay"></div>
+        </div>
+      </div>
+
+      <!-- 吉凶比例 -->
+      <div class="luck-bar-section">
+        <div class="luck-bar-title">吉凶比例</div>
+        <div class="luck-bar-container">
+          <div class="luck-bar-label auspicious">
+            <span>吉星</span>
+            <span id="auspiciousPercent">0%</span>
+          </div>
+          <div class="luck-bar">
+            <div class="luck-bar-fill auspicious" id="auspiciousBar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="luck-bar-container">
+          <div class="luck-bar-label inauspicious">
+            <span>凶星</span>
+            <span id="inauspiciousPercent">0%</span>
+          </div>
+          <div class="luck-bar">
+            <div class="luck-bar-fill inauspicious" id="inauspiciousBar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="luck-ratio" id="luckRatio">0 : 0</div>
+      </div>
+
+      <!-- 八星分布 -->
+      <section class="stars-section">
+        <div class="stars-title">八星分布</div>
+        <div class="stars-grid" id="starsGrid"></div>
+      </section>
+
+      <!-- 配對詳情 -->
+      <div class="pairs-section">
+        <div class="pairs-title">數字配對</div>
+        <div class="pairs-list" id="pairsList"></div>
+      </div>
+
+      <!-- 總結 -->
+      <div class="summary-section">
+        <div class="summary-title">
+          <span>分析總結</span>
+        </div>
+        <p class="summary-text" id="summaryText"></p>
+      </div>
+
+      <!-- Freemium 提示 -->
+      <div class="freemium-section" id="freemiumSection">
+        <p class="freemium-count" id="freemiumCount">今日剩餘 2 次免費分析</p>
+        <div class="freemium-buttons">
+          <button class="freemium-btn ad" onclick="watchAd()">看廣告解鎖</button>
+          <button class="freemium-btn pro" onclick="upgradePro()">升級 Pro</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p class="disclaimer">
+        本分析僅供參考娛樂，不構成任何人生決策建議。<br>
+        數字易經分析結果因流派而異，如需專業諮詢請洽詢專業命理師。
+      </p>
+      <p class="credits">參考來源：林滿圓老師數字易經</p>
+    </footer>
+  </div>
+
+  <!-- 星詳情彈窗 -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span id="modalIcon"></span>
+          <span id="modalName"></span>
+        </div>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-type" id="modalType"></div>
+      <div class="modal-keywords" id="modalKeywords"></div>
+      <p class="modal-description" id="modalDescription"></p>
+      <p class="modal-health" id="modalHealth"></p>
+    </div>
+  </div>
+
+  <!-- 核心邏輯腳本 -->
+  <script src="src/digitEightStar.js"></script>
+
+  <!-- 主程式 -->
+  <script>
+    // ===== Freemium 邏輯 =====
+    const DAILY_FREE_LIMIT = 2;
+    const STORAGE_KEY = 'mingshu_usage';
+
+    function getUsageData() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (!data) return null;
+      return JSON.parse(data);
+    }
+
+    function saveUsageData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getTodayKey() {
+      const today = new Date();
+      return `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+    }
+
+    function getRemainingUses() {
+      const data = getUsageData();
+      const todayKey = getTodayKey();
+
+      if (!data || data.date !== todayKey) {
+        // 新的一天，重置計數
+        saveUsageData({ date: todayKey, count: 0, bonus: 0 });
+        return DAILY_FREE_LIMIT;
+      }
+
+      return Math.max(0, DAILY_FREE_LIMIT + data.bonus - data.count);
+    }
+
+    function incrementUsage() {
+      const data = getUsageData() || { date: getTodayKey(), count: 0, bonus: 0 };
+      const todayKey = getTodayKey();
+
+      if (data.date !== todayKey) {
+        // 新的一天
+        data.date = todayKey;
+        data.count = 1;
+        data.bonus = 0;
+      } else {
+        data.count++;
+      }
+
+      saveUsageData(data);
+    }
+
+    function addBonusUse() {
+      const data = getUsageData() || { date: getTodayKey(), count: 0, bonus: 0 };
+      data.bonus++;
+      saveUsageData(data);
+      updateFreemiumDisplay();
+    }
+
+    function updateFreemiumDisplay() {
+      const remaining = getRemainingUses();
+      const countEl = document.getElementById('freemiumCount');
+      const limitWarning = document.getElementById('limitWarning');
+      const analyzeBtn = document.getElementById('analyzeBtn');
+
+      countEl.textContent = `今日剩餘 ${remaining} 次免費分析`;
+
+      if (remaining <= 0) {
+        limitWarning.classList.add('show');
+        analyzeBtn.disabled = true;
+      } else {
+        limitWarning.classList.remove('show');
+        analyzeBtn.disabled = false;
+      }
+    }
+
+    function watchAd() {
+      // 模擬看廣告（未來整合實際廣告 SDK）
+      alert('廣告功能開發中，先送你一次免費使用！');
+      addBonusUse();
+    }
+
+    function upgradePro() {
+      // 模擬升級（未來整合付款）
+      alert('Pro 版本開發中，敬請期待！');
+    }
+
+    // ===== UI 控制 =====
+    const nameInput = document.getElementById('nameInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const resultSection = document.getElementById('resultSection');
+
+    // Enter 鍵觸發分析
+    nameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        analyze();
+      }
+    });
+
+    analyzeBtn.addEventListener('click', analyze);
+
+    function analyze() {
+      const name = nameInput.value.trim();
+
+      if (!name) {
+        alert('請輸入英文名字');
+        return;
+      }
+
+      // 檢查使用次數
+      if (getRemainingUses() <= 0) {
+        document.getElementById('limitWarning').classList.add('show');
+        return;
+      }
+
+      // 執行分析
+      const result = window.MingShu.analyzeName(name);
+
+      if (result.error || result.letters.length < 2) {
+        alert(result.error || '請輸入至少兩個英文字母');
+        return;
+      }
+
+      // 記錄使用
+      incrementUsage();
+      updateFreemiumDisplay();
+
+      // 顯示結果
+      displayResult(result);
+    }
+
+    function displayResult(result) {
+      // 顯示結果區域
+      resultSection.classList.add('show');
+
+      // 字母顯示
+      const lettersDisplay = document.getElementById('lettersDisplay');
+      lettersDisplay.innerHTML = result.letters.map(l =>
+        `<span class="letter-box">${l}</span>`
+      ).join('<span class="arrow">-</span>');
+
+      // 數字顯示
+      const numbersDisplay = document.getElementById('numbersDisplay');
+      numbersDisplay.innerHTML = result.processedNumbers.map(n =>
+        `<span class="number-box">${n}</span>`
+      ).join('<span class="arrow">-</span>');
+
+      // 吉凶比例
+      const luckProfile = result.luckProfile;
+      document.getElementById('auspiciousPercent').textContent = `${luckProfile.auspiciousPercent}%`;
+      document.getElementById('inauspiciousPercent').textContent = `${luckProfile.inauspiciousPercent}%`;
+      document.getElementById('auspiciousBar').style.width = `${luckProfile.auspiciousPercent}%`;
+      document.getElementById('inauspiciousBar').style.width = `${luckProfile.inauspiciousPercent}%`;
+      document.getElementById('luckRatio').innerHTML =
+        `<span style="color: var(--auspicious)">${luckProfile.auspiciousTotal} 吉</span> : <span style="color: var(--inauspicious)">${luckProfile.inauspiciousTotal} 凶</span>`;
+
+      // 八星分布
+      const starsGrid = document.getElementById('starsGrid');
+      starsGrid.innerHTML = '';
+
+      result.dominantStars.forEach(item => {
+        const meaning = item.meaning;
+        const isAuspicious = item.category === '吉星';
+
+        const card = document.createElement('div');
+        card.className = `star-card ${isAuspicious ? 'auspicious' : 'inauspicious'}`;
+        card.innerHTML = `
+          <div class="star-icon">${meaning.icon}</div>
+          <div class="star-name">${item.star}</div>
+          <div class="star-count">x${item.count}</div>
+        `;
+        card.onclick = () => showStarDetail(item.star);
+        starsGrid.appendChild(card);
+      });
+
+      // 配對詳情
+      const pairsList = document.getElementById('pairsList');
+      pairsList.innerHTML = '';
+
+      result.pairKeys.forEach((key, i) => {
+        const star = result.stars[i];
+        const isAuspicious = window.MingShu.STAR_CATEGORIES.auspicious.includes(star);
+
+        const item = document.createElement('div');
+        item.className = `pair-item ${isAuspicious ? 'auspicious' : 'inauspicious'}`;
+        item.innerHTML = `
+          <span class="pair-numbers">${key[0]}-${key[1]}</span>
+          <span class="pair-star">${star}</span>
+        `;
+        pairsList.appendChild(item);
+      });
+
+      // 總結
+      document.getElementById('summaryText').textContent = result.narrativeSummary;
+
+      // 滾動到結果
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ===== 彈窗控制 =====
+    function showStarDetail(starName) {
+      const meaning = window.MingShu.STAR_MEANINGS[starName];
+      if (!meaning) return;
+
+      const isAuspicious = meaning.type === '吉星';
+
+      document.getElementById('modalIcon').textContent = meaning.icon;
+      document.getElementById('modalName').textContent = starName;
+
+      const typeEl = document.getElementById('modalType');
+      typeEl.textContent = meaning.type;
+      typeEl.className = `modal-type ${isAuspicious ? 'auspicious' : 'inauspicious'}`;
+
+      document.getElementById('modalKeywords').innerHTML =
+        meaning.keywords.map(k => `<span class="modal-keyword">${k}</span>`).join('');
+
+      document.getElementById('modalDescription').textContent = meaning.description;
+      document.getElementById('modalHealth').innerHTML = `注意健康：<span>${meaning.health}</span>`;
+
+      document.getElementById('modalOverlay').classList.add('show');
+    }
+
+    function closeModal(e) {
+      if (!e || e.target === document.getElementById('modalOverlay')) {
+        document.getElementById('modalOverlay').classList.remove('show');
+      }
+    }
+
+    // ESC 關閉彈窗
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // ===== PWA 初始化 =====
+    // 註冊 Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('SW registered'))
+          .catch(err => console.log('SW registration failed:', err));
+      });
+    }
+
+    // 初始化 Freemium 顯示
+    updateFreemiumDisplay();
+  </script>
+</body>
+</html>
